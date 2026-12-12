@@ -14,7 +14,12 @@ interface Props {
 const { title, description, ogType = 'website', variant = 'inner', noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const credits = [site.course, site.semester, site.professor, site.university].filter(Boolean);
+const credits = [
+  site.course && { label: 'المقرر', value: site.course },
+  site.semester && { label: 'الفصل', value: site.semester },
+  site.professor && { label: 'إشراف', value: site.professor },
+  site.university && { label: 'الجامعة', value: site.university },
+].filter(Boolean) as { label: string; value: string }[];
 ---
 
 <!doctype html>
@@ -51,7 +56,18 @@ const credits = [site.course, site.semester, site.professor, site.university].fi
           كتابةً وحواراً: <span class="footer-name">{site.author}</span>
           <span class="footer-latin" lang="en" dir="ltr">{site.authorLatin}</span>
         </p>
-        {credits.length > 0 && <p class="footer-credits">{credits.join(' · ')}</p>}
+        {
+          credits.length > 0 && (
+            <p class="footer-credits">
+              {credits.map((c, i) => (
+                <>
+                  {i > 0 && <span class="footer-sep" aria-hidden="true"> · </span>}
+                  {c.label}: <bdi>{c.value}</bdi>
+                </>
+              ))}
+            </p>
+          )
+        }
         <nav class="footer-nav" aria-label="روابط التذييل">
           <a href="/">الصفحة الأولى</a>
         </nav>

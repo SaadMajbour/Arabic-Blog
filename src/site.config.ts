@@ -20,9 +20,9 @@ export const site = {
   /** e.g. 'كانون الأول 2026' — shown in the masthead strip and article bylines. */
   publishedDate: '',
   /** e.g. 'ARAB 223' or the Arabic course name — shown in the footer. */
-  course: '',
+  course: 'ARAB 223',
   /** Professor's name — shown in the footer. */
-  professor: '',
+  professor: 'جهاد الملاح',
   /** University name — shown in the footer. */
   university: '',
   /** Semester, e.g. 'خريف 2026' — shown in the footer. */
