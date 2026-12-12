@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { photos } from '../lib/images';
+import { site, dossiers, dossierOrder, typeLabels } from '../site.config';
+import { excerpt, guestName, articleUrl } from '../lib/text';
+
+const all = await getCollection('articles');
+const groups = dossierOrder.map((key, i) => {
+  const feature = all.find((a) => a.data.dossier === key && a.data.type === 'feature')!;
+  const interview = all.find((a) => a.data.dossier === key && a.data.type === 'interview')!;
+  return { key, lead: i === 0, kicker: dossiers[key].kicker, feature, interview };
+});
+
+const description = `${site.tagline} بقلم ${site.author}: ${groups.map((g) => g.kicker).join('، ')}. تقريران وحواران.`;
+---
+
+<Base description={description} variant="front">
+  <div class="front">
+    {
+      groups.map((g) => (
+        <section
+          id={g.key}
+          class:list={['dossier', g.lead ? 'dossier--lead' : 'dossier--second']}
+          aria-labelledby={`kicker-${g.key}`}
+        >
+          <h2 id={`kicker-${g.key}`} class="kicker">
+            {g.kicker}
+          </h2>
+          <div class="dossier-grid">
+            <article class="story story--feature">
+              <p class="type-label">{typeLabels.feature}</p>
+              <h3 class:list={['headline', g.lead ? 'headline--xl' : 'headline--lg']}>
+                <a href={articleUrl(g.feature)}>{g.feature.data.title}</a>
+              </h3>
+              <p class="byline">
+                بقلم <span class="byline-name">{g.feature.data.author}</span>
+              </p>
+              {photos[g.feature.id] && (
+                <Image
+                  class:list={['story-photo', `story-photo--${photos[g.feature.id].shape}`]}
+                  src={photos[g.feature.id].src}
+                  alt={photos[g.feature.id].alt}
+                  widths={[400, 600, 800]}
+                  sizes="(min-width: 56rem) 40rem, 100vw"
+                  loading={g.lead ? 'eager' : 'lazy'}
+                />
+              )}
+              <p class="standfirst">{excerpt(g.feature, g.lead ? 420 : 300)}</p>
+            </article>
+            <article class="story story--interview">
+              <p class="type-label type-label--interview">{typeLabels.interview}</p>
+              <h3 class="headline headline--md">
+                <a href={articleUrl(g.interview)}>{g.interview.data.title}</a>
+              </h3>
+              <p class="guest">مع {guestName(g.interview)}</p>
+              {photos[g.interview.id]?.shape === 'portrait' && (
+                <Image
+                  class="story-photo story-photo--thumb"
+                  src={photos[g.interview.id].src}
+                  alt={photos[g.interview.id].alt}
+                  widths={[240, 400]}
+                  sizes="15rem"
+                  loading="lazy"
+                />
+              )}
+              <p class="standfirst standfirst--small">{excerpt(g.interview, 240)}</p>
+              <p class="byline">
+                حاوره <span class="byline-name">{g.interview.data.author}</span>
+              </p>
+            </article>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>

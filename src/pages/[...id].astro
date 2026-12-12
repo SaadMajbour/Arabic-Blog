@@ -1,0 +1,80 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { photos } from '../lib/images';
+import { site, dossiers, typeLabels } from '../site.config';
+import { metaDescription, guestName, articleUrl } from '../lib/text';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles');
+  return all.map((entry) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      sibling: all.find((o) => o.data.dossier === entry.data.dossier && o.id !== entry.id)!,
+    },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  sibling: CollectionEntry<'articles'>;
+}
+
+const { entry, sibling } = Astro.props;
+const { Content } = await render(entry);
+const { title, type, dossier, author } = entry.data;
+const isInterview = type === 'interview';
+const kicker = dossiers[dossier].kicker;
+const siblingLabel = typeLabels[sibling.data.type];
+const photo = photos[entry.id];
+const siblingGuest = sibling.data.type === 'interview' ? guestName(sibling) : '';
+---
+
+<Base title={title} description={metaDescription(entry)} ogType="article">
+  <meta slot="head" property="article:author" content={author} />
+  <article class:list={['article', `article--${type}`]}>
+    <header class="article-head">
+      <p class="article-kicker">
+        <a href={`/#${dossier}`}>{kicker}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class:list={['type-label', isInterview && 'type-label--interview']}>{typeLabels[type]}</span>
+      </p>
+      <h1 class="article-title">{title}</h1>
+      <p class="byline">
+        {isInterview ? 'حاوره' : 'بقلم'} <span class="byline-name">{author}</span>
+        {site.publishedDate && <span class="byline-date">{site.publishedDate}</span>}
+      </p>
+    </header>
+
+    {
+      photo && (
+        <Image
+          class:list={['article-photo', `article-photo--${photo.shape}`]}
+          src={photo.src}
+          alt={photo.alt}
+          widths={[400, 600, 800]}
+          sizes="(min-width: 48rem) 42rem, 100vw"
+          loading="eager"
+        />
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-end">
+      <nav class="next" aria-label="التالي في هذا الملف">
+        <p class="next-label">التالي في {kicker.replace('ملف: ', 'ملف ')}</p>
+        <a class="next-link" href={articleUrl(sibling)}>
+          <span class="type-label">{siblingLabel}{siblingGuest && ` مع ${siblingGuest}`}</span>
+          <span class="next-title">{sibling.data.title}</span>
+        </a>
+      </nav>
+      <p class="back"><a href="/">العودة إلى الصفحة الأولى</a></p>
+    </footer>
+  </article>
+</Base>

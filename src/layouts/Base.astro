@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import Masthead from '../components/Masthead.astro';
+import { site } from '../site.config';
+
+interface Props {
+  title?: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  variant?: 'front' | 'inner';
+  noindex?: boolean;
+}
+
+const { title, description, ogType = 'website', variant = 'inner', noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const credits = [site.course, site.semester, site.professor, site.university].filter(Boolean);
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#F5F0E6" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="ar_LB" />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <slot name="head" />
+  </head>
+  <body class={`page-${variant}`}>
+    <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+    <Masthead variant={variant} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-author">
+          كتابةً وحواراً: <span class="footer-name">{site.author}</span>
+          <span class="footer-latin" lang="en" dir="ltr">{site.authorLatin}</span>
+        </p>
+        {credits.length > 0 && <p class="footer-credits">{credits.join(' · ')}</p>}
+        <nav class="footer-nav" aria-label="روابط التذييل">
+          <a href="/">الصفحة الأولى</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

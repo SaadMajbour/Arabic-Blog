@@ -1,0 +1,27 @@
+---
+import { site, dossiers } from '../site.config';
+
+interface Props {
+  variant: 'front' | 'inner';
+}
+const { variant } = Astro.props;
+const NameTag = variant === 'front' ? 'h1' : 'p';
+---
+
+<header class={`masthead masthead--${variant}`}>
+  <div class="mast-strip">
+    <span>{site.tagline}</span>
+    {site.publishedDate && <span>{site.publishedDate}</span>}
+  </div>
+  <NameTag class="mast-name">
+    <a href="/" aria-label={variant === 'front' ? undefined : `${site.name}، الصفحة الأولى`}>
+      <span class="mast-word">{site.name}</span>
+    </a>
+  </NameTag>
+  <nav class="mast-nav" aria-label="الملفات">
+    <ul>
+      <li><a href="/#basketball">{dossiers.basketball.kicker.replace('ملف: ', '')}</a></li>
+      <li><a href="/#payments">{dossiers.payments.kicker.replace('ملف: ', '')}</a></li>
+    </ul>
+  </nav>
+</header>
