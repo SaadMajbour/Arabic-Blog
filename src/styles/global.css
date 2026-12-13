@@ -147,7 +147,8 @@ main:focus {
   font-weight: 600;
 }
 
-.byline-date::before {
+.byline-date::before,
+.byline-words::before {
   content: '·';
   margin-inline: 0.5em;
 }
@@ -627,6 +628,82 @@ main:focus {
   padding-block: 0.4rem;
 }
 
+.footer-nav a + a {
+  margin-inline-start: 1.25rem;
+}
+
+/* ——— Recordings ——— */
+
+.recording {
+  margin-block: 0 2rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+
+.recording-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.recording-player {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+.recording-meta {
+  margin: 0.6rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.recording-meta a,
+.recordings a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.recordings {
+  padding-block: 1.75rem 0.5rem;
+  border-block-start: 1px solid var(--ink);
+  font-family: var(--sans);
+}
+
+.recordings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recordings-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.25rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--rule);
+  line-height: 1.7;
+}
+
+.recordings-link {
+  font-size: 1.0625rem;
+}
+
+.recordings-meta,
+.recordings-all {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.recordings-all {
+  margin: 0.9rem 0 0;
+  line-height: 1.7;
+}
+
 /* ——— Motion preferences ——— */
 
 @media (prefers-reduced-motion: reduce) {
@@ -664,6 +741,7 @@ main:focus {
   .mast-nav,
   .next,
   .back,
+  .recording,
   .footer-nav {
     display: none !important;
   }

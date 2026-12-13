@@ -4,7 +4,8 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { photos } from '../lib/images';
 import { site, dossiers, dossierOrder, typeLabels } from '../site.config';
-import { excerpt, guestName, articleUrl } from '../lib/text';
+import { excerpt, guestName, articleUrl, wordCount } from '../lib/text';
+import { recordings, recordingsZip } from '../lib/recordings';
 
 const all = await getCollection('articles');
 const groups = dossierOrder.map((key, i) => {
@@ -36,6 +37,7 @@ const description = `${site.tagline} بقلم ${site.author}: ${groups.map((g) =
               </h3>
               <p class="byline">
                 بقلم <span class="byline-name">{g.feature.data.author}</span>
+                <span class="byline-words">عدد الكلمات: {wordCount(g.feature)}</span>
               </p>
               {photos[g.feature.id] && (
                 <Image
@@ -68,11 +70,40 @@ const description = `${site.tagline} بقلم ${site.author}: ${groups.map((g) =
               <p class="standfirst standfirst--small">{excerpt(g.interview, 240)}</p>
               <p class="byline">
                 حاوره <span class="byline-name">{g.interview.data.author}</span>
+                <span class="byline-words">عدد الكلمات: {wordCount(g.interview)}</span>
               </p>
             </article>
           </div>
         </section>
       ))
     }
+
+    <section id="recordings" class="recordings" aria-labelledby="recordings-title">
+      <h2 id="recordings-title" class="kicker">تسجيلات الحوارات</h2>
+      <ul class="recordings-list">
+        {
+          groups.map((g) => {
+            const r = recordings[g.interview.id];
+            return (
+              r && (
+                <li>
+                  <a class="recordings-link" href={articleUrl(g.interview)}>
+                    حوار مع {guestName(g.interview)}
+                  </a>
+                  <span class="recordings-meta">
+                    <a href={r.href} download={r.downloadName}>تحميل التسجيل</a>
+                    {' '}(<bdi>OGG</bdi>، {r.size}{r.duration && `، المدة ${r.duration}`})
+                  </span>
+                </li>
+              )
+            );
+          })
+        }
+      </ul>
+      <p class="recordings-all">
+        <a href={recordingsZip.href} download={recordingsZip.downloadName}>تحميل التسجيلين معاً</a>
+        {' '}(ملف مضغوط <bdi>ZIP</bdi>، {recordingsZip.size})
+      </p>
+    </section>
   </div>
 </Base>

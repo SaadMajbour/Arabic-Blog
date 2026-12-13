@@ -5,7 +5,8 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { photos } from '../lib/images';
 import { site, dossiers, typeLabels } from '../site.config';
-import { metaDescription, guestName, articleUrl } from '../lib/text';
+import { metaDescription, guestName, articleUrl, wordCount } from '../lib/text';
+import { recordings } from '../lib/recordings';
 
 export async function getStaticPaths() {
   const all = await getCollection('articles');
@@ -30,6 +31,7 @@ const isInterview = type === 'interview';
 const kicker = dossiers[dossier].kicker;
 const siblingLabel = typeLabels[sibling.data.type];
 const photo = photos[entry.id];
+const recording = recordings[entry.id];
 const siblingGuest = sibling.data.type === 'interview' ? guestName(sibling) : '';
 ---
 
@@ -46,6 +48,7 @@ const siblingGuest = sibling.data.type === 'interview' ? guestName(sibling) : ''
       <p class="byline">
         {isInterview ? 'حاوره' : 'بقلم'} <span class="byline-name">{author}</span>
         {site.publishedDate && <span class="byline-date">{site.publishedDate}</span>}
+        <span class="byline-words">عدد الكلمات: {wordCount(entry)}</span>
       </p>
     </header>
 
@@ -59,6 +62,23 @@ const siblingGuest = sibling.data.type === 'interview' ? guestName(sibling) : ''
           sizes="(min-width: 48rem) 42rem, 100vw"
           loading="eager"
         />
+      )
+    }
+
+    {
+      recording && (
+        <aside class="recording" aria-labelledby="recording-title">
+          <h2 id="recording-title" class="recording-title">تسجيل الحوار</h2>
+          <audio class="recording-player" controls preload="none" src={recording.href}>
+            <a href={recording.href} download={recording.downloadName}>تحميل التسجيل</a>
+          </audio>
+          <p class="recording-meta">
+            <a href={recording.href} download={recording.downloadName}>تحميل التسجيل</a>{' '}
+            <span>
+              (ملف صوتي <bdi>OGG</bdi>، {recording.size}{recording.duration && `، المدة ${recording.duration}`})
+            </span>
+          </p>
+        </aside>
       )
     }
 

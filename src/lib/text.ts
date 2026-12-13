@@ -42,4 +42,14 @@ export function guestName(entry: Article): string {
   return interviewField(entry, 'اسم الضيف').split('،')[0].trim();
 }
 
+/**
+ * Word count of the whole piece as written in the .docx (title, interview
+ * header, intro, questions and answers), split on spaces like Word does.
+ */
+export function wordCount(entry: Article): number {
+  const body = (entry.body ?? '').replace(/^\s*- /gm, '').replace(/\*\*/g, '');
+  const text = `${entry.data.title} ${body}`;
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
 export const articleUrl = (entry: Article) => `/${entry.id}/`;
